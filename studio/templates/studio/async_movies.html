@@ -1,0 +1,14 @@
+{% extends "studio/base.html" %}
+{% block title %}Асинхронность Django{% endblock %}
+{% block content %}
+<div class="card"><h2>Асинхронная загрузка данных</h2><p>ВСР №14 — Async Views и Async ORM</p>
+<div style="display:flex;gap:15px;flex-wrap:wrap">
+<div class="card" style="flex:1">Фильмов в базе<h1>{{ movie_count }}</h1></div>
+<div class="card" style="flex:1">Актёров в базе<h1>{{ actor_count }}</h1></div>
+<div class="card" style="flex:1">Время получения данных<h1>{{ elapsed }} сек.</h1></div></div></div>
+<div class="card"><h2>Фильмы из PostgreSQL</h2><p>Данные получены через Async ORM.</p><table><tr><th>Название</th><th>Год</th><th>Жанр</th><th>Режиссёр</th></tr>
+{% for movie in movies %}<tr><td><a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a></td><td>{{ movie.year }}</td><td>{{ movie.genre }}</td><td>{{ movie.director.full_name }}</td></tr>{% empty %}<tr><td colspan="4">Фильмы отсутствуют</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Данные внешнего API — TVmaze</h2><form method="get"><input name="name" value="{{ query }}" placeholder="Название сериала"><br><br><button class="button">Найти сериал</button></form>
+{% if api_error %}<p class="error">{{ api_error }}</p>{% else %}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px">
+{% for item in external_data %}<div class="card">{% if item.show.image %}<img src="{{ item.show.image.medium }}" alt="{{ item.show.name }}" style="width:100%;max-height:280px;object-fit:contain;border-radius:8px">{% endif %}<h3>{{ item.show.name }}</h3><p>Язык: {{ item.show.language|default_if_none:'—' }}</p><p>Премьера: {{ item.show.premiered|default_if_none:'—' }}</p><p>Рейтинг: {{ item.show.rating.average|default_if_none:'—' }}</p></div>{% empty %}<p>Нет результатов поиска.</p>{% endfor %}</div>{% endif %}</div>
+{% endblock %}
