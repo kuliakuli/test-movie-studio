@@ -1,36 +1,65 @@
 
 {% extends "studio/base.html" %}
 
-{% block title %}Список фильмов{% endblock %}
+{% block title %}Фильмы{% endblock %}
 
 {% block content %}
 
 <div class="card">
-    <h2>Список фильмов</h2>
+    <h2>Каталог фильмов</h2>
 
-    <p>Всего фильмов: {{ movies|length }}</p>
+    <form method="get">
+        <div style="
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        ">
+            {% for field in form %}
+                <div>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <br>
+
+        <button type="submit" class="button">
+            Найти
+        </button>
+
+        <a href="{% url 'movie_list' %}">
+            Сбросить фильтры
+        </a>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Результаты поиска</h2>
+
+    <p>Найдено фильмов: {{ page_obj.paginator.count }}</p>
 
     <a class="button" href="{% url 'movie_create' %}">
-        + Добавить фильм
+        Добавить фильм
     </a>
 
     <table>
         <thead>
             <tr>
-                <th>ID</th>
                 <th>Название</th>
                 <th>Год</th>
                 <th>Жанр</th>
-                <th>Бюджет</th>
                 <th>Режиссёр</th>
+                <th>Бюджет</th>
+                <th>Действия</th>
             </tr>
         </thead>
 
         <tbody>
             {% for movie in movies %}
             <tr>
-                <td>{{ movie.id }}</td>
-
                 <td>
                     <a href="{% url 'movie_detail' movie.pk %}">
                         {{ movie.title }}
@@ -39,17 +68,58 @@
 
                 <td>{{ movie.year }}</td>
                 <td>{{ movie.genre }}</td>
-                <td>{{ movie.budget|floatformat:2 }}</td>
                 <td>{{ movie.director.full_name }}</td>
+                <td>{{ movie.budget }}</td>
+
+                <td>
+                    <a href="{% url 'movie_update' movie.pk %}">
+                        Изменить
+                    </a>
+
+                    <a href="{% url 'movie_delete' movie.pk %}">
+                        Удалить
+                    </a>
+                </td>
             </tr>
 
             {% empty %}
             <tr>
-                <td colspan="6">Фильмов пока нет.</td>
+                <td colspan="6">
+                    Ничего не найдено
+                </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
+    <div style="margin-top: 20px;">
+
+        {% if page_obj.has_previous %}
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page=1">
+                Первая
+            </a>
+
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                Назад
+            </a>
+        {% endif %}
+
+        <span>
+            Страница {{ page_obj.number }}
+            из {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                Далее
+            </a>
+
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}">
+                Последняя
+            </a>
+        {% endif %}
+
+    </div>
 </div>
 
 {% endblock %}

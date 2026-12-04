@@ -1,0 +1,43 @@
+
+{% extends "studio/base.html" %}
+
+{% block title %}Удаление фильма{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2>Удаление фильма</h2>
+
+    <p>
+        Вы действительно хотите удалить фильм
+        «{{ object.title }}»?
+    </p>
+
+    <p>
+        Связанные с фильмом роли также будут удалены.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <button type="submit" style="
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+        ">
+            Удалить
+        </button>
+
+        <a href="{% url 'movie_list' %}">
+            Отмена
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

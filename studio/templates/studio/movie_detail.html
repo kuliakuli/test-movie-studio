@@ -48,6 +48,20 @@
     </table>
 </div>
 
+<div style="margin-top: 20px;">
+
+    <a class="button"
+       href="{% url 'movie_update' movie.pk %}">
+        Редактировать фильм
+    </a>
+
+    <a href="{% url 'movie_delete' movie.pk %}"
+       style="color: #b91c1c;">
+        Удалить фильм
+    </a>
+
+</div>
+
 <a class="button" href="{% url 'movie_list' %}">
     Назад к фильмам
 </a>

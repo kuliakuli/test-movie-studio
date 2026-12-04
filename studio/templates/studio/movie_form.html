@@ -1,48 +1,58 @@
 
 {% extends "studio/base.html" %}
 
-{% block title %}Добавить фильм{% endblock %}
+{% block title %}Форма фильма{% endblock %}
 
 {% block content %}
 
 <div class="card">
-    <h2>Добавление нового фильма</h2>
 
-    <p>Заполните информацию о фильме.</p>
+    {% if object %}
+        <h2>Редактирование фильма</h2>
+    {% else %}
+        <h2>Добавление фильма</h2>
+    {% endif %}
 
     <form method="post">
+
         {% csrf_token %}
 
-        {% if form.non_field_errors %}
-            <div class="error">
-                {{ form.non_field_errors }}
-            </div>
-        {% endif %}
+        {{ form.non_field_errors }}
 
         {% for field in form %}
-            <div class="form-field">
-                <label for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                </label>
+
+            <div style="margin-bottom: 15px;">
+
+                {{ field.label_tag }}
 
                 {{ field }}
 
-                {% if field.errors %}
-                    <div class="error">
-                        {{ field.errors }}
-                    </div>
+                {% for error in field.errors %}
+                    <p style="color: #b91c1c;">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+                {% if field.help_text %}
+                    <small>
+                        {{ field.help_text }}
+                    </small>
                 {% endif %}
+
             </div>
+
         {% endfor %}
 
-        <button class="button" type="submit">
-            Сохранить фильм
+        <button type="submit" class="button">
+            Сохранить
         </button>
 
-        <a class="button" href="{% url 'movie_list' %}">
+        <a href="{% url 'movie_list' %}">
             Отмена
         </a>
+
     </form>
+
 </div>
 
 {% endblock %}
